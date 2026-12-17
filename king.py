@@ -1,3 +1,11 @@
+import os
+
+def clear():
+    os.system('cls' if os.name=='nt' else 'clear')
+
+def kembali():
+    input("\n👉 Tekan ENTER untuk kembali...")
+    clear()
 import time, os, sys, subprocess, glob, random, datetime, shutil, select, getpass, json, urllib.parse, urllib.request
 try:
     from zoneinfo import ZoneInfo
@@ -82,10 +90,10 @@ def banner_exit():
         for char in line:
             sys.stdout.write(PUTIH + char + RESET); sys.stdout.flush(); time.sleep(0.0015)
         print(); time.sleep(0.03)
-    print(); print(BANNER_COLOR + GARIS + RESET)
+    print(); print(G + GARIS + RESET)
     print(f"{Y}  Selamat Tinggal King Nanz! Sampai Jumpa Lagi...{RESET}")
     print(f"{Y}  Terima Kasih Sudah Mampir King!{RESET}")
-    print(BANNER_COLOR + GARIS + RESET); print()
+    print(G + GARIS + RESET); print()
 def cek_login():
     os.system("clear; printf '\033[3J'") # clear + hapus history
     banner_animasi() # banner login jadi animasi ketik
@@ -112,7 +120,7 @@ def menu_update():
         print(f"{Y}Versi terbaru     : {G}v{versi_baru}{RESET}")
         if versi_baru == VERSION:
             print(G+"\nLu udah versi terbaru King! Gak perlu update."+RESET)
-            input("\nEnter untuk kembali..."); return
+            kembali(); return
         print(Y+f"\nAda update baru! {VERSION} -> {versi_baru}"+RESET)
         yakin = input("Update sekarang? (y/n): ")
         if yakin.lower() != "y":
@@ -131,7 +139,7 @@ def menu_update():
         os.execv(sys.executable, [sys.executable, cur])
     except Exception as e:
         print(R+f"\nGagal update! Cek internet / username GitHub lu.\nError: {e}"+RESET)
-        input("\nEnter untuk kembali...")
+        kembali()
 import requests, urllib.parse, json, os
 
 def load_groq_key():
@@ -229,7 +237,7 @@ def menu_ganti_password():
             print(R+"Password tidak boleh kosong!"+RESET); time.sleep(1); return
         data["utama"] = baru; save_pass(data)
         print(G+f"\nBerhasil! Password utama sekarang jadi: {baru}"+RESET)
-        input("\nEnter untuk kembali...")
+        kembali()
     elif pilih=="2":
         nama = input("Nama Temen (cth: Budi): ").strip()
         if not nama:
@@ -240,11 +248,11 @@ def menu_ganti_password():
             print(R+"Password kosong!"+RESET); time.sleep(1); return
         data.setdefault("temen", {})[nama] = pw; save_pass(data)
         print(G+f"\nBerhasil! {nama} bisa login pake password: {pw}"+RESET)
-        input("\nEnter untuk kembali...")
+        kembali()
     elif pilih=="3":
         temen = data.get("temen", {})
         if not temen:
-            print(Y+"Belum ada password temen."+RESET); input("\nEnter untuk kembali..."); return
+            print(Y+"Belum ada password temen."+RESET); kembali(); return
         print(G+"Daftar Password Temen:"+RESET)
         for i,(nama,pw) in enumerate(temen.items(),1):
             print(f"{Y}{i}. {nama} : {pw}{RESET}")
@@ -253,7 +261,7 @@ def menu_ganti_password():
         if hapus in temen:
             del temen[hapus]; save_pass(data); print(G+f"{hapus} berhasil dihapus!"+RESET)
         elif hapus: print(R+"Nama tidak ditemukan!"+RESET)
-        input("\nEnter untuk kembali...")
+        kembali()
     else: print(R+"Pilihan salah!"+RESET); time.sleep(1)
 def menu_share():
     os.system("clear; printf '\033[3J'") # clear + hapus history
@@ -307,14 +315,14 @@ Kasih ⭐ Star ya brayh!"""
             os.system(f'xdg-open "{link}"')
         else:
             print(C+f"\nLink WA nya:\n{link}"+RESET)
-        input("\nEnter untuk kembali...")
+        kembali()
     elif pilih=="2":
         print(Y+"Membuat file share..."+RESET)
         src = None
         for p in [os.path.expanduser("~/king.py"), "king.py", "/sdcard/Download/king.py"]:
             if os.path.exists(p): src = p; break
         if not src:
-            print(R+"File king.py tidak ketemu!"+RESET); input("\nEnter untuk kembali..."); return
+            print(R+"File king.py tidak ketemu!"+RESET); kembali(); return
         outzip = "/sdcard/Download/king_nanz.zip"
         os.makedirs("/sdcard/Download", exist_ok=True)
         import zipfile
@@ -327,11 +335,11 @@ Kasih ⭐ Star ya brayh!"""
             mau = input("Langsung share via termux-share? (y/n): ")
             if mau.lower()=="y":
                 os.system(f'termux-share -a send "{outzip}"')
-        input("\nEnter untuk kembali...")
+        kembali()
     elif pilih=="3":
         print(C+GARIS+RESET); print(PUTIH+pesan+RESET); print(C+GARIS+RESET)
         print(Y+"Copy pesan di atas, kirim manual ke temen lu!"+RESET)
-        input("\nEnter untuk kembali...")
+        kembali()
     else: print(R+"Pilihan salah!"+RESET); time.sleep(1)
 def find_mp3():
     files=[]
@@ -375,7 +383,7 @@ def menu_music():
     if not files:
         print(R+GARIS+RESET); print(R+"Tidak ada musik ditemukan!"+RESET)
         print(PUTIH+"Taruh di /sdcard/Music atau /sdcard/Download"+RESET)
-        print(R+GARIS+RESET); input("\nEnter untuk kembali..."); return
+        print(R+GARIS+RESET); kembali(); return
     print(G+f"Ditemukan {len(files)} lagu:\n"+RESET)
     for i,f in enumerate(files,1):
         print(f"{Y}{i}. {PUTIH}{os.path.basename(f)}{RESET}"); print(f"   {C}{f}{RESET}")
@@ -411,10 +419,10 @@ def menu_download():
     else:
         os.system(f'yt-dlp -f "best[ext=mp4]" -o "{outdir}/%(title)s.%(ext)s" "{url}"')
         print(G+"\nBerhasil! Video kesimpen di Download/KingNanz"+RESET)
-    input("\nEnter untuk kembali...")
+    kembali()
 def menu_info():
     os.system("clear; printf '\033[3J'") # clear + hapus history
-    print(C+"=== INFO SYSTEM ==="+RESET); os.system("uname -a; echo ---; df -h | head -n 5"); input("\nEnter untuk kembali...")
+    print(C+"=== INFO SYSTEM ==="+RESET); os.system("uname -a; echo ---; df -h | head -n 5"); kembali()
 def menu_jam_live():
     try:
         while True:
@@ -466,11 +474,11 @@ def menu_game():
         elif t<angka: print(Y+"Terlalu kecil!"+RESET)
         else: print(Y+"Terlalu besar!"+RESET)
     else: print(R+f"Gagal! Jawabannya {angka}"+RESET)
-    input("\nEnter untuk kembali...")
+    kembali()
 def menu_quotes():
     os.system("clear; printf '\033[3J'") # clear + hapus history
     q=["Jangan menyerah, King Nanz masih berjuang.","Sukses itu dari konsistensi, bukan sekali jadi.","Gagal itu biasa, yang penting bangkit lagi.","Fokus satu tujuan sampai selesai.","Hari ini capek, besok bangga."]
-    print(C+"=== QUOTES KING NANZ ==="+RESET); print(G+random.choice(q)+RESET); input("\nEnter untuk kembali...")
+    print(C+"=== QUOTES KING NANZ ==="+RESET); print(G+random.choice(q)+RESET); kembali()
 def pilih_tema():
     global G
     # clear dimatiin
@@ -526,6 +534,7 @@ def tampil_menu_utama():
     print(f"{G}12. KING NANZ AI 🤖{RESET}")
     print(f"{G}13. 🔍 Cek IP")
     print(f"{G}14. 📷 QR Generator")
+    print(f"{G}15. 📷 OSINT")
     print(f"{R}0. Exit{RESET}"); print(C+GARIS+RESET)
     sys.stdout.write("silahkan pilih king nanz : "); sys.stdout.flush()
 if not cek_login(): sys.exit()
@@ -558,10 +567,10 @@ while True:
             print(f"Lokasi: {r.get('city')}, {r.get('regionName')}, {r.get('country')}")
             print(f"ISP: {r.get('isp')}")
             print(f"Timezone: {r.get('timezone')}")
-            input("\nEnter untuk keluar...")
+            kembali()
         except:
             print("Gagal brayh, cek internet lu!")
-            input("\nEnter untuk keluar...")
+            kembali()
     elif pilih=="14":
         print("\n📷 QR GENERATOR")
         teks = input("Masukin teks / link buat QR: ")
@@ -572,7 +581,7 @@ while True:
             print("✅ Beres! Kesimpen jadi /storage/emulated/0/SAVE BY NANZ/qr_nanz.png!")
             print("File nya di: " + "/storage/emulated/0/SAVE BY NANZ/qr_nanz.png")
             print("Buka di Galeri / File Manager lu ya!")
-            input("\nEnter untuk keluar...")
+            kembali()
         except:
             print("QR Code belum ke-install, lagi auto install dulu ya... tunggu bentar...")
         import subprocess, sys
@@ -582,8 +591,187 @@ while True:
         img = qrcode.make(teks)
         img.save("/storage/emulated/0/SAVE BY NANZ/qr_nanz.png")
         print("✅ Beres! Kesimpen di /storage/emulated/0/SAVE BY NANZ/qr_nanz.png!")
-        input("\nEnter untuk keluar...")
+        kembali()
     elif pilih=="12": menu_king_ai()
+    
+    elif pilih=="15":
+        def parse_emv(s):
+            i=0; out={}
+            while i < len(s)-4:
+                try:
+                    tag=s[i:i+2]; ln=int(s[i+2:i+4]); val=s[i+4:i+4+ln]
+                    out[tag]=val; i+=4+ln
+                except: break
+            return out
+        while True:
+            clear()
+            print("\n🕵️ MENU OSINT LENGKAP - KING NANZ")
+            print("1. OSINT QRIS - Cek QRIS Asli/Palsu")
+            print("2. OSINT Domain - Cek Website / WHOIS")
+            print("3. OSINT IP - Cek Lokasi IP")
+            print("4. OSINT Username - Cek Username di Sosmed")
+            print("5. OSINT URL - Cek Link Phising / Penipu")
+            print("6. OSINT Email - Cek Email Valid / Palsu")
+            print("7. OSINT Foto - Cek EXIF / Lokasi Foto")
+            print("0. Kembali")
+            o = input("Pilih OSINT: ").strip()
+            if o=="0":
+                break
+            elif o=="1":
+                print("\n--- OSINT QRIS ---")
+                data = input("Paste isi QRIS (000201...): ").strip()
+                if not data.startswith("0002"):
+                    print("Bukan QRIS! Harus diawali 000201"); kembali(); continue
+                try:
+                    d = parse_emv(data)
+                    print(f"Merchant Name : {d.get('59','-')}")
+                    print(f"Kota          : {d.get('60','-')}")
+                    print(f"Negara        : {d.get('58','-')}")
+                    sub26 = parse_emv(d.get('26','')) if '26' in d else {}
+                    sub51 = parse_emv(d.get('51','')) if '51' in d else {}
+                    print(f"NMID          : {sub26.get('01', sub51.get('02','-'))}")
+                    print(f"Nama QRIS     : {sub26.get('02', sub51.get('03','-'))}")
+                    print("TIPS: Kalau nama beda sama nama toko, JANGAN TRANSFER!")
+                except Exception as e: print(f"Gagal: {e}")
+                kembali()
+            elif o=="2":
+                dom = input("Domain (ex: google.com): ").strip().replace("https://","").replace("http://","").split("/")[0]
+                try:
+                    import socket, requests
+                    ip = socket.gethostbyname(dom)
+                    print(f"\nDomain: {dom} | IP: {ip}")
+                    print(f"WHOIS: https://who.is/whois/{dom}")
+                    print(f"DNS: https://dnschecker.org/#A/{dom}")
+                    print(f"SSL: https://www.ssllabs.com/ssltest/analyze.html?d={dom}")
+                    r = requests.get(f"http://ip-api.com/json/{ip}", timeout=10).json()
+                    print(f"Lokasi Server: {r.get('country')} - {r.get('city')} | ISP: {r.get('isp')}")
+                except Exception as e: print(f"Gagal: {e}")
+                kembali()
+            elif o=="3":
+                ip = input("IP (kosongin = IP lu): ").strip()
+                try:
+                    import requests
+                    url = f"http://ip-api.com/json/{ip}" if ip else "http://ip-api.com/json/"
+                    r = requests.get(url, timeout=10).json()
+                    print(f"\nIP: {r.get('query')} | Negara: {r.get('country')} - {r.get('city')}")
+                    print(f"ISP: {r.get('isp')} | Org: {r.get('org')} | Timezone: {r.get('timezone')}")
+                    print(f"Proxy/VPN: {r.get('proxy')} | Maps: https://www.google.com/maps?q={r.get('lat')},{r.get('lon')}")
+                except: print("Gagal!")
+                kembali()
+            elif o=="4":
+                user = input("Username: ").strip()
+                if not user: continue
+                print(f"\nCek username: {user}")
+                links = [f"https://github.com/{user}", f"https://instagram.com/{user}", f"https://x.com/{user}", f"https://tiktok.com/@{user}", f"https://www.youtube.com/@{user}", f"https://www.facebook.com/{user}", f"https://www.linkedin.com/in/{user}", f"https://t.me/{user}", f"https://steamcommunity.com/id/{user}", f"https://www.twitch.tv/{user}"]
+                try:
+                    import requests
+                    for u in links:
+                        try:
+                            c = requests.get(u, timeout=5, headers={"User-Agent":"Mozilla/5.0"}).status_code
+                            print(f"[{'ADA' if c==200 else 'GAK ADA / '+str(c)}] {u}")
+                        except: print(f"[?] {u}")
+                except: 
+                    for u in links: print(u)
+                kembali()
+            elif o=="5":
+                url = input("Paste link yg dicurigai: ").strip()
+                print(f"\nLink: {url}")
+                print(f"Cek VirusTotal: https://www.virustotal.com/gui/search/{url}")
+                print(f"Cek Google Safe: https://transparencyreport.google.com/safe-browsing/search?url={url}")
+                print(f"Cek URLScan: https://urlscan.io/search/#page.url%3A%22{url}%22")
+                print("TIPS: Kalau domain mirip tapi beda 1 huruf (ex: bca-bank.com) = PHISING!")
+                kembali()
+            elif o=="6":
+                email = input("Email: ").strip()
+                import re, socket
+                if not re.match(r"[^@]+@[^@]+\.[^@]+", email):
+                    print("Format email SALAH!"); kembali(); continue
+                dom = email.split("@")[1]
+                print(f"Email: {email} | Domain: {dom}")
+                try:
+                    mx = socket.getaddrinfo(dom, None)
+                    print("MX / Domain: AKTIF (domain ada)")
+                except: print("Domain GAK AKTIF / palsu!")
+                if dom in ["tempmail.com","10minutemail.com","guerrillamail.com","mailinator.com","yopmail.com"]:
+                    print("WARNING: Email sekali pakai / disposable!")
+                else: print("Bukan email disposable umum")
+                print(f"Cek domain: https://who.is/whois/{dom}")
+                kembali()
+            elif o=="7":
+                try:
+                    from PIL import Image
+                    from PIL.ExifTags import TAGS
+                except ImportError:
+                    print("Pillow belum ada, lagi auto install...")
+                    import os
+                    os.system("pip install Pillow -q")
+                    from PIL import Image
+                    from PIL.ExifTags import TAGS
+                    print("Pillow berhasil di-install!")
+                import os, glob
+                nama = input("Nama foto (ex: 91772_9.jpg): ").strip()
+                if not nama:
+                    print("Nama kosong!"); kembali(); continue
+                # Cari di DCIM aja, gak usah list semua
+                folders = ["/sdcard/DCIM/Camera", "/sdcard/DCIM", "/sdcard/Pictures"]
+                path = ""
+                for f in folders:
+                    if os.path.exists(f):
+                        hasil = glob.glob(os.path.join(f, "**", nama), recursive=True)
+                        if hasil:
+                            path = hasil[0]; break
+                if not path and os.path.exists(nama):
+                    path = nama
+                if not path:
+                    print(f"Gak ketemu {nama} di DCIM! Cek namanya bener gak.")
+                    print("Coba cek: ls /sdcard/DCIM/Camera/ | grep 91772")
+                    kembali(); continue
+                print(f"Ketemu: {path}")
+                try:
+                    img = Image.open(path)
+                    print(f"Ukuran: {img.size} | Format: {img.format}")
+                    exif = img._getexif()
+                    if not exif:
+                        print("Gak ada EXIF (foto dari WA/IG / udah diedit)")
+                    else:
+                        for tag_id, val in exif.items():
+                            tag = TAGS.get(tag_id, tag_id)
+                            if tag in ["DateTime","Make","Model","GPSInfo","Software","DateTimeOriginal"]:
+                                print(f"{tag}: {val}")
+                except Exception as e:
+                    print(f"Gagal buka foto: {e}")
+                kembali(); continue
+                print(f"Ketemu {len(all_foto)} foto terbaru:")
+                for i, fp in enumerate(all_foto, 1):
+                    nama = os.path.basename(fp)
+                    print(f"{i}. {nama} - {fp}")
+                print("0. Ketik path manual")
+                pilih_foto = input("\nPilih nomor foto (1-20) / 0 manual: ").strip()
+                if pilih_foto == "0":
+                    path = input("Path foto manual: ").strip()
+                else:
+                    try:
+                        path = all_foto[int(pilih_foto)-1]
+                    except:
+                        print("Nomor salah!"); kembali(); continue
+                print(f"\nLu pilih: {path}")
+                try:
+                    img = Image.open(path)
+                    print(f"Ukuran: {img.size} | Format: {img.format}")
+                    exif = img._getexif()
+                    if not exif:
+                        print("Gak ada EXIF (foto dari WA/IG / udah diedit)")
+                    else:
+                        for tag_id, val in exif.items():
+                            tag = TAGS.get(tag_id, tag_id)
+                            if tag in ["DateTime","Make","Model","GPSInfo","Software","DateTimeOriginal"]:
+                                print(f"{tag}: {val}")
+                        print("TIPS: Kalau ada GPS, foto itu nyimpen lokasi motretnya!")
+                except Exception as e:
+                    print(f"Gagal buka foto: {e}")
+                kembali()
+            else: print("Pilihan salah!")
+
     elif pilih=="0":
         if MUSIC_PROC: stop_music()
         banner_exit(); break
@@ -599,10 +787,10 @@ def cek_ip():
         print(f"Lokasi: {r.get('city')}, {r.get('regionName')}, {r.get('country')}")
         print(f"ISP: {r.get('isp')}")
         print(f"Timezone: {r.get('timezone')}")
-        input("\nEnter untuk keluar...")
+        kembali()
     except:
         print("Gagal brayh, cek internet lu!")
-        input("\nEnter untuk keluar...")
+        kembali()
 
 def qr_generator():
     print("\n📷 QR GENERATOR")
@@ -617,7 +805,7 @@ def qr_generator():
         print("✅ Beres! Kesimpen jadi /storage/emulated/0/SAVE BY NANZ/qr_nanz.png, cek di galeri / file manager!")
         print("File nya di: " + "/storage/emulated/0/SAVE BY NANZ/qr_nanz.png")
         print("Buka di Galeri / File Manager lu ya!")
-        input("\nEnter untuk keluar...")
+        kembali()
     except:
         print("QR Code belum ke-install, lagi auto install dulu ya... tunggu bentar...")
         import subprocess, sys
@@ -627,5 +815,5 @@ def qr_generator():
         img = qrcode.make(teks)
         img.save("/storage/emulated/0/SAVE BY NANZ/qr_nanz.png")
         print("✅ Beres! Kesimpen di /storage/emulated/0/SAVE BY NANZ/qr_nanz.png!")
-        input("\nEnter untuk keluar...")
+        kembali()
         print(f"Link QR online: https://api.qrserver.com/v1/create-qr-code/?data={teks}")
