@@ -5,7 +5,7 @@ try:
 except:
     WIB = None
 GITHUB_USER = "BlackBerryx2"
-REPO_NAME = "king-nanz"
+REPO_NAME = "nanzTools"
 BRANCH = "main"
 VERSION = "1.1"
 def github_url(filename):
@@ -270,18 +270,29 @@ def menu_share():
         temen_str = "\nPassword Temen:\n"
         for nama,pw in data["temen"].items():
             temen_str += f"- {nama} : {pw}\n"
-    pesan = f"""👑 KING NANZ TOOLS v{VERSION} 👑
+    pesan = f"""👑 KING NANZ AI - nanzTools v{VERSION} 👑
 
-Bro, coba tools Termux gw, GG parah!
-Fitur: Music, Info, Jam LIVE, Kalkulator, Game, Download YT, Ganti Password, Share WA, Update Otomatis!
-Cara install:
+Bro, cobain tools Termux gw, GG parah! 🔥
+
+Fitur:
+🤖 AI Chat Gratis (Groq, ngebut!)
+🧮 Kalkulator, 📷 QR, 🎨 Ganti Tema
+🎲 Game, 🕐 Jam LIVE, 🔍 Cek IP, + banyak lagi!
+🔄 Auto Update!
+
+Cara Install (2 menit):
 1. Install Termux
-2. Paste file king.py
-3. Ketik: python king.py
-4. Password awal: kingnanz
-{temen_str}
-Dibikin sama King Nanz 🔥
-GitHub: github.com/{GITHUB_USER}/{REPO_NAME}"""
+2. Paste ini di Termux:
+git clone https://github.com/{GITHUB_USER}/{REPO_NAME}.git
+cd {REPO_NAME}
+pip install requests
+python king.py
+
+Password: kingnanz
+
+Dibikin sama King Nanz 👑
+GitHub: github.com/{GITHUB_USER}/{REPO_NAME}
+Kasih ⭐ Star ya brayh!"""
     if pilih=="1":
         nomor = input("Nomor WA Temen (cth 628123456789, tanpa +): ").strip()
         if not nomor:
