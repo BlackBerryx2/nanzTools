@@ -82,10 +82,10 @@ def banner_exit():
         for char in line:
             sys.stdout.write(PUTIH + char + RESET); sys.stdout.flush(); time.sleep(0.0015)
         print(); time.sleep(0.03)
-    print(); print(C + GARIS + RESET)
+    print(); print(BANNER_COLOR + GARIS + RESET)
     print(f"{Y}  Selamat Tinggal King Nanz! Sampai Jumpa Lagi...{RESET}")
     print(f"{Y}  Terima Kasih Sudah Mampir King!{RESET}")
-    print(C + GARIS + RESET); print()
+    print(BANNER_COLOR + GARIS + RESET); print()
 def cek_login():
     os.system("clear; printf '\033[3J'") # clear + hapus history
     banner_animasi() # banner login jadi animasi ketik
@@ -163,7 +163,7 @@ def tanya_pollinations(prompt):
     return txt
 
 def menu_king_ai():
-    os.system("clear")
+    # clear dimatiin biar hasil keliatan
     W = PUTIH
     print(G+"🤖 === KING NANZ AI === 🤖")
     key = load_groq_key()
@@ -473,7 +473,7 @@ def menu_quotes():
     print(C+"=== QUOTES KING NANZ ==="+RESET); print(G+random.choice(q)+RESET); input("\nEnter untuk kembali...")
 def pilih_tema():
     global G
-    os.system('clear')
+    # clear dimatiin
     print('=== PILIH TEMA KING ===')
     print('1. Merah Darah')
     print('2. Hijau Hacker')
@@ -490,7 +490,7 @@ def pilih_tema():
 
 def pilih_tema():
     global G
-    os.system('clear')
+    # clear dimatiin
     print('=== PILIH TEMA KING ===')
     print('1. Merah Darah')
     print('2. Hijau Hacker')
@@ -524,6 +524,8 @@ def tampil_menu_utama():
     print(f"{G}10. Update Otomatis (GitHub){RESET}")
     print(f"{G}11. Ganti Tema Warna{RESET}")
     print(f"{G}12. KING NANZ AI 🤖{RESET}")
+    print(f"{G}13. 🔍 Cek IP")
+    print(f"{G}14. 📷 QR Generator")
     print(f"{R}0. Exit{RESET}"); print(C+GARIS+RESET)
     sys.stdout.write("silahkan pilih king nanz : "); sys.stdout.flush()
 if not cek_login(): sys.exit()
@@ -547,8 +549,83 @@ while True:
     elif pilih=="9": menu_share()
     elif pilih=="10": menu_update()
     elif pilih=="11": pilih_tema()
+    elif pilih=="13":
+        import requests
+        print("\n🔍 CEK IP LU...")
+        try:
+            r = requests.get("http://ip-api.com/json/", timeout=10).json()
+            print(f"IP: {r.get('query')}")
+            print(f"Lokasi: {r.get('city')}, {r.get('regionName')}, {r.get('country')}")
+            print(f"ISP: {r.get('isp')}")
+            print(f"Timezone: {r.get('timezone')}")
+            input("\nEnter untuk keluar...")
+        except:
+            print("Gagal brayh, cek internet lu!")
+            input("\nEnter untuk keluar...")
+    elif pilih=="14":
+        print("\n📷 QR GENERATOR")
+        teks = input("Masukin teks / link buat QR: ")
+        try:
+            import qrcode
+            img = qrcode.make(teks)
+            img.save("/storage/emulated/0/SAVE BY NANZ//storage/emulated/0/SAVE BY NANZ/qr_nanz.png")
+            print("✅ Beres! Kesimpen jadi /storage/emulated/0/SAVE BY NANZ/qr_nanz.png!")
+            print("File nya di: " + "/storage/emulated/0/SAVE BY NANZ/qr_nanz.png")
+            print("Buka di Galeri / File Manager lu ya!")
+            input("\nEnter untuk keluar...")
+        except:
+            print("QR Code belum ke-install, lagi auto install dulu ya... tunggu bentar...")
+        import subprocess, sys
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "qrcode", "pillow", "-q"])
+        print("✅ Berhasil ke-install! Coba lagi ya, pencet 14 lagi!")
+        import qrcode
+        img = qrcode.make(teks)
+        img.save("/storage/emulated/0/SAVE BY NANZ/qr_nanz.png")
+        print("✅ Beres! Kesimpen di /storage/emulated/0/SAVE BY NANZ/qr_nanz.png!")
+        input("\nEnter untuk keluar...")
     elif pilih=="12": menu_king_ai()
     elif pilih=="0":
         if MUSIC_PROC: stop_music()
         banner_exit(); break
     else: print(R+"Pilihan salah!"+RESET); time.sleep(1)
+
+# === TAMBAHAN KING NANZ: QR + CEK IP ===
+def cek_ip():
+    import requests
+    print("\n🔍 CEK IP LU...")
+    try:
+        r = requests.get("http://ip-api.com/json/", timeout=10).json()
+        print(f"IP: {r.get('query')}")
+        print(f"Lokasi: {r.get('city')}, {r.get('regionName')}, {r.get('country')}")
+        print(f"ISP: {r.get('isp')}")
+        print(f"Timezone: {r.get('timezone')}")
+        input("\nEnter untuk keluar...")
+    except:
+        print("Gagal brayh, cek internet lu!")
+        input("\nEnter untuk keluar...")
+
+def qr_generator():
+    print("\n📷 QR GENERATOR")
+    teks = input("Masukin teks / link buat QR: ")
+    if not teks.strip():
+        print("Kosong brayh!")
+        return
+    try:
+        import qrcode
+        img = qrcode.make(teks)
+        img.save("/storage/emulated/0/SAVE BY NANZ//storage/emulated/0/SAVE BY NANZ/qr_nanz.png")
+        print("✅ Beres! Kesimpen jadi /storage/emulated/0/SAVE BY NANZ/qr_nanz.png, cek di galeri / file manager!")
+        print("File nya di: " + "/storage/emulated/0/SAVE BY NANZ/qr_nanz.png")
+        print("Buka di Galeri / File Manager lu ya!")
+        input("\nEnter untuk keluar...")
+    except:
+        print("QR Code belum ke-install, lagi auto install dulu ya... tunggu bentar...")
+        import subprocess, sys
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "qrcode", "pillow", "-q"])
+        print("✅ Berhasil ke-install! Coba lagi ya, pencet 14 lagi!")
+        import qrcode
+        img = qrcode.make(teks)
+        img.save("/storage/emulated/0/SAVE BY NANZ/qr_nanz.png")
+        print("✅ Beres! Kesimpen di /storage/emulated/0/SAVE BY NANZ/qr_nanz.png!")
+        input("\nEnter untuk keluar...")
+        print(f"Link QR online: https://api.qrserver.com/v1/create-qr-code/?data={teks}")
