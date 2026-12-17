@@ -15,7 +15,7 @@ except:
 GITHUB_USER = "BlackBerryx2"
 REPO_NAME = "nanzTools"
 BRANCH = "main"
-VERSION = "1.2"
+VERSION = "1.4"
 def github_url(filename):
     return f"https://raw.githubusercontent.com/{GITHUB_USER}/{REPO_NAME}/{BRANCH}/{filename}"
 PASS_FILE = os.path.expanduser("~/.king_pass.json")
@@ -516,6 +516,303 @@ def pilih_tema():
         print('Tema ke-'+pil+' aktif! Buka lagi biar warna berubah.')
     input('Enter buat lanjut...')
 
+def baca_arp():
+    hasil = []
+    try:
+        with open('/proc/net/arp') as f:
+            rows = f.read().splitlines()[1:]
+        for b in rows:
+            parts = b.split()
+            if len(parts) >= 4 and parts[3] != '00:00:00:00:00:00':
+                hasil.append((parts[0], parts[3]))
+    except Exception as e:
+        pass
+    return hasil
+
+def menu_scan_wifi():
+    import socket, subprocess, time, os, sys, select, termios, tty
+    from concurrent.futures import ThreadPoolExecutor
+    os.system("clear; printf '\\033[3J'")
+    print(C + GARIS + RESET)
+    print(f"{G} SCANNER WIFI REAL-TIME KING NANZ {RESET}")
+    print(f"{Y} Pencet [x] + ENTER buat keluar kapan aja!{RESET}")
+    print(f"{Y} Atau CTRL+C juga bisa{RESET}")
+    print(C + GARIS + RESET)
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(('8.8.8.8', 80))
+        ip_lu = s.getsockname()[0]
+        s.close()
+    except:
+        ip_lu = '127.0.0.1'
+    base = '.'.join(ip_lu.split('.')[:3]) + '.'
+    udah = {}
+    # Bikin keyboard jadi non-blocking biar bisa cek tombol x tiap detik
+    fd = sys.stdin.fileno()
+    old = termios.tcgetattr(fd)
+    try:
+        tty.setcbreak(fd)
+        def cek_tombol_x():
+            r, _, _ = select.select([sys.stdin], [], [], 0)
+            if r:
+                ch = sys.stdin.read(1)
+                if ch.lower() == 'x':
+                    return True
+            return False
+        def cek_ip(ip):
+            for port in (80, 443, 445):
+                try:
+                    ss = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                    ss.settimeout(0.2)
+                    ss.connect((ip, port))
+                    ss.close()
+                    return True
+                except:
+                    pass
+            return False
+        print(f"IP lu: {ip_lu} | Scan cepet dimulai...")
+        time.sleep(1)
+        while True:
+            # Cek x sebelum scan
+            if cek_tombol_x():
+                print('Keluar...')
+                break
+            os.system("clear; printf '\\033[3J'")
+            print(f"{G} SCANNER WIFI LIVE - {jam_wib().strftime('%H:%M:%S')} WIB{RESET}")
+            print(f"IP lu: {ip_lu} | Total: {len(udah)} | Pencet [x] buat keluar!")
+            print(C + GARIS + RESET)
+            print('IP              MAC               VENDOR          MASUK JAM')
+            print(C + GARIS + RESET)
+            # Scan cepet pake 50 thread sekaligus
+            ips = [base + str(i) for i in range(1, 255)]
+            with ThreadPoolExecutor(max_workers=50) as ex:
+                list(ex.map(cek_ip, ips))
+            # Baca ARP habis scan
+            for ip_dev, mac in baca_arp():
+                if ip_dev not in udah:
+                    vendor = cek_vendor(mac)
+                    udah[ip_dev] = (mac, vendor, jam_wib().strftime('%H:%M:%S'))
+                    print(chr(7))
+            for ip_dev, (mac, vendor, jam_masuk) in sorted(udah.items()):
+                if ip_dev == ip_lu:
+                    label = 'HP LU'
+                elif ip_dev == base + '1':
+                    label = 'ROUTER'
+                else:
+                    label = 'DEVICE'
+                print(f"{label} {ip_dev:<15} {mac:<17} {vendor:<20} {jam_masuk}")
+            print(C + GARIS + RESET)
+            print('Pencet [x] buat keluar! Scan lagi 3 detik...')
+            for _ in range(30):
+                if cek_tombol_x():
+                    print('Keluar...')
+                    termios.tcsetattr(fd, termios.TCSADRAIN, old)
+                    return
+                time.sleep(0.1)
+    except KeyboardInterrupt:
+        print('Balik ke menu...')
+    finally:
+        try:
+            termios.tcsetattr(fd, termios.TCSADRAIN, old)
+        except:
+            pass
+        time.sleep(0.5)
+        return
+
+def menu_ping_game():
+    import socket, time, os, sys, select, termios, tty
+    os.system("clear; printf '\\033[3J'")
+    print(C + GARIS + RESET)
+    print(f"{G} PING GAME REAL-TIME KING NANZ {RESET}")
+    print(f"{Y} Pencet [x] buat keluar kapan aja!{RESET}")
+    print(C + GARIS + RESET)
+    servers = [
+        ('MLBB SEA', 'sg1.mobile.legends.com', 80),
+        ('Free Fire', 'sg.ff.garena.com', 80),
+        ('PUBG', 'pubgmobile.com', 80),
+        ('Google', 'google.com', 80),
+        ('TikTok', 'tiktok.com', 80),
+    ]
+    fd = sys.stdin.fileno()
+    old = termios.tcgetattr(fd)
+    history = []
+    try:
+        tty.setcbreak(fd)
+        def cek_x():
+            r, _, _ = select.select([sys.stdin], [], [], 0)
+            if r:
+                ch = sys.stdin.read(1)
+                if ch.lower() == 'x':
+                    return True
+            return False
+        def tes_satu(host, port):
+            try:
+                ip = socket.gethostbyname(host)
+            except:
+                ip = host
+            try:
+                s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                s.settimeout(1.0)
+                mulai = time.time()
+                s.connect((ip, port))
+                ms = int((time.time() - mulai) * 1000)
+                s.close()
+                return ms
+            except:
+                return 9999
+        while True:
+            if cek_x():
+                print('Keluar...')
+                break
+            os.system("clear; printf '\\033[3J'")
+            print(f"{G} PING GAME LIVE - {jam_wib().strftime('%H:%M:%S')} WIB | Pencet [x] buat keluar{RESET}")
+            print(C + GARIS + RESET)
+            print('GAME            PING      BAR                    STATUS')
+            print(C + GARIS + RESET)
+            total = []
+            for nama, host, port in servers:
+                ms = tes_satu(host, port)
+                if ms < 9000:
+                    total.append(ms)
+                    if ms < 50:
+                        warna, status, bar = G, 'SUPER', '#' * (ms // 5)
+                    elif ms < 100:
+                        warna, status, bar = Y, 'KENCENG', '#' * (ms // 5)
+                    elif ms < 200:
+                        warna, status, bar = Y, 'MAYAN KENCENG', '#' * (ms // 5)
+                    else:
+                        warna, status, bar = R, 'SIPUT', '#' * 20
+                    print(f"{warna}{nama:<15} {ms:>4}ms   {bar:<20} {status}{RESET}")
+                else:
+                    print(f"{R}{nama:<15} TIMEOUT  -------------------- GAK NYAMBUNG{RESET}")
+            print(C + GARIS + RESET)
+            if total:
+                rata = sum(total) // len(total)
+                history.append(rata)
+                if len(history) > 20:
+                    history.pop(0)
+                print(f"Rata-rata sekarang: {rata}ms | Terendah: {min(history)}ms | Tertinggi: {max(history)}ms")
+                if rata < 50:
+                    print(f"{G}KESIMPULAN: SUPER!{RESET}")
+                elif rata < 100:
+                    print(f"{Y}KESIMPULAN: KENCENG!{RESET}")
+                else:
+                    print(f"{R}KESIMPULAN: SIPUT, JANGAN RANK DULU, SIPUT{RESET}")
+            print(C + GARIS + RESET)
+            print('Update lagi 2 detik... Pencet [x] buat keluar!')
+            for _ in range(20):
+                if cek_x():
+                    termios.tcsetattr(fd, termios.TCSADRAIN, old)
+                    print('Keluar...')
+                    return
+                time.sleep(0.1)
+    except KeyboardInterrupt:
+        print('Balik ke menu...')
+    finally:
+        try:
+            termios.tcsetattr(fd, termios.TCSADRAIN, old)
+        except:
+            pass
+        time.sleep(0.5)
+        return
+
+def menu_cek_link():
+    import os, re
+    from urllib.parse import urlparse
+    os.system("clear; printf '\\033[3J'")
+    print(C + GARIS + RESET)
+    print(f"{G} CEK LINK PHISHING - KING NANZ {RESET}")
+    print(f"{Y} Buat ngecek link tipu-tipu sebelum lu klik!{RESET}")
+    print(C + GARIS + RESET)
+    print(f"{Y}Contoh link tipu: faceb00k-login.xyz, bit.ly/dapet-uang-gratis{RESET}")
+    print("")
+    link = input(f"{G}Paste linknya disini: {RESET}").strip()
+    if not link:
+        print(f"{R}Link kosong bolo!{RESET}")
+        kembali()
+        return
+    if not link.startswith('http'):
+        link = 'http://' + link
+    print("")
+    print(f"{Y}Ngecek {link}...{RESET}")
+    print(C + GARIS + RESET)
+    skor = 0
+    alasan = []
+    try:
+        parsed = urlparse(link)
+        domain = parsed.netloc.lower()
+        full = link.lower()
+        # 1. HTTP bukan HTTPS
+        if parsed.scheme == 'http':
+            skor += 20
+            alasan.append('Pake HTTP, bukan HTTPS (gak aman)')
+        else:
+            alasan.append('Pake HTTPS (bagus)')
+        # 2. Pake IP bukan domain
+        if re.match(r'^[0-9.]+$', domain.split(':')[0]):
+            skor += 30
+            alasan.append('Domainnya IP angka doang, mencurigakan!')
+        # 3. Banyak subdomain
+        if domain.count('.') > 3:
+            skor += 15
+            alasan.append(f'Kebanyakan titik ({domain.count(chr(46))}x), biasanya link palsu')
+        # 4. Kata-kata tipu
+        kata_tipu = ['gratis', 'hadiah', 'menang', 'giveaway', 'login', 'verify', 'bonus', 'uang', 'klaim', 'free', 'winner', 'dapatkan', 'voucher']
+        ketemu = [k for k in kata_tipu if k in full]
+        if ketemu:
+            skor += 20
+            alasan.append(f'Ada kata pancingan: {chr(44).join(ketemu)}')
+        # 5. Domain mirip brand besar (typosquatting)
+        brand = {'facebook': ['faceb00k', 'facebok', 'fb-', 'facebook-'], 'instagram': ['instagran', 'insta-', 'ig-'], 'google': ['goggle', 'go0gle', 'google-'], 'whatsapp': ['whatsap', 'wa-'], 'tiktok': ['tikt0k', 'tiktok-'], 'bank': ['bank-', 'bri-', 'bca-'], 'shopee': ['shopee-', 'shope-'], 'dana': ['dana-', 'danaa']}
+        for asli, palsu_list in brand.items():
+            for palsu in palsu_list:
+                if palsu in domain and asli not in domain:
+                    skor += 40
+                    alasan.append(f'Mirip {asli} tapi palsu! ({domain})')
+                    break
+        # 6. Domain aneh / TLD murah
+        tld_bahaya = ['.xyz', '.top', '.tk', '.ml', '.ga', '.cf', '.buzz', '.click', '.link', '.online']
+        for tld in tld_bahaya:
+            if domain.endswith(tld):
+                skor += 15
+                alasan.append(f'Domain {tld} sering dipake buat nipu')
+                break
+        # 7. Link pendek
+        if any(x in domain for x in ['bit.ly', 'tinyurl', 'short', 's.id', 'cutt.ly']):
+            skor += 15
+            alasan.append('Link pendek, aslinya disembunyiin!')
+        # 8. Ada @ di link
+        if '@' in link:
+            skor += 25
+            alasan.append('Ada @ di link, teknik nyembunyiin domain asli!')
+        # 9. Panjang banget
+        if len(link) > 100:
+            skor += 10
+            alasan.append('Linknya panjang banget, mencurigakan')
+    except Exception as e:
+        skor += 20
+        alasan.append(f'Gagal baca link: {e}')
+    print(f"Domain: {domain}")
+    print(f"Skor Bahaya: {skor}/100")
+    print(C + GARIS + RESET)
+    for a in alasan:
+        print(f"- {a}")
+    print(C + GARIS + RESET)
+    if skor >= 50:
+        print(f"{R}HASIL: BAHAYA! JANGAN DIKLIK!{RESET}")
+        print(f"{R}Ini 99% link phishing / tipu-tipu!{RESET}")
+        print(f"{Y}Jangan masukin password / OTP apapun disitu!{RESET}")
+    elif skor >= 25:
+        print(f"{Y}HASIL: MENCURIGAKAN! HATI-HATI!{RESET}")
+        print(f"{Y}Jangan login / isi data penting dulu, cek lagi ke temen lu{RESET}")
+    else:
+        print(f"{G}HASIL: AMAN!{RESET}")
+        print(f"{G}Link ini keliatannya aman, tapi tetep hati-hati ya{RESET}")
+    print(C + GARIS + RESET)
+    print(f"{Y}Tips: Kalau ada yang kirim link hadiah / login, tanya dulu yang ngirim, jangan langsung klik!{RESET}")
+    kembali()
+
+
 def tampil_menu_utama():
     os.system("clear; printf '\033[3J'") # clear + hapus history
     _now = jam_wib()
@@ -538,6 +835,9 @@ def tampil_menu_utama():
     print(f"{G}13. 🔍 Cek IP")
     print(f"{G}14. 📷 QR Generator")
     print(f"{G}15. 📷 OSINT")
+    print(f"{G}16. Scanner WiFi - Siapa Numpang WiFi?{RESET}")
+    print(f"{G}17. Ping Game + Speed WiFi{RESET}")
+    print(f"{G}18. Cek Link Phishing{RESET}")
     print(f"{R}0. Exit{RESET}"); print(C+GARIS+RESET)
     sys.stdout.write("silahkan pilih king nanz : "); sys.stdout.flush()
 if not cek_login(): sys.exit()
@@ -595,6 +895,12 @@ while True:
         img.save("/storage/emulated/0/SAVE BY NANZ/qr_nanz.png")
         print("✅ Beres! Kesimpen di /storage/emulated/0/SAVE BY NANZ/qr_nanz.png!")
         kembali()
+    elif pilih=="16":
+        menu_scan_wifi()
+    elif pilih=="17":
+        menu_ping_game()
+    elif pilih=="18":
+        menu_cek_link()
     elif pilih=="12": menu_king_ai()
     
     elif pilih=="15":
