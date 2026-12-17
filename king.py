@@ -15,7 +15,7 @@ except:
 GITHUB_USER = "BlackBerryx2"
 REPO_NAME = "nanzTools"
 BRANCH = "main"
-VERSION = "1.1"
+VERSION = "1.2"
 def github_url(filename):
     return f"https://raw.githubusercontent.com/{GITHUB_USER}/{REPO_NAME}/{BRANCH}/{filename}"
 PASS_FILE = os.path.expanduser("~/.king_pass.json")
@@ -115,8 +115,11 @@ def menu_update():
     print(C+GARIS+RESET)
     print(Y+"Mengecek update... tunggu..."+RESET)
     try:
-        with urllib.request.urlopen(github_url("version.txt"), timeout=10) as r:
-            versi_baru = r.read().decode().strip()
+        with urllib.request.urlopen(github_url("king.py"), timeout=10) as r:
+            import re
+            _isi = r.read().decode()
+            _m = re.search(r'VERSION\s*=\s*["\']([0-9.]+)["\']', _isi)
+            versi_baru = _m.group(1) if _m else "?"
         print(f"{Y}Versi terbaru     : {G}v{versi_baru}{RESET}")
         if versi_baru == VERSION:
             print(G+"\nLu udah versi terbaru King! Gak perlu update."+RESET)
